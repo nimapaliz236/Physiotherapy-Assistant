@@ -1,0 +1,3673 @@
+#:import LabelBase kivy.core.text.LabelBase
+
+#:set default_emoji_font "C:/Windows/Fonts/seguiemj.ttf"
+#:import dp kivy.metrics.dp
+#:import FitImage kivymd.uix.fitimage.FitImage
+#:import dp kivy.metrics.dp
+#:import Window kivy.core.window.Window
+
+
+
+<RoundedButton>:
+    background_normal: ""
+    background_down: ""
+    background_color: 0,0,0,0
+    canvas.before:
+        Color:
+            rgba: self.bg_color
+        RoundedRectangle:
+            pos: self.pos
+            size: self.size
+            radius: [18, 18, 18, 18]   # ✅ چهار عدد برای چهار گوشه
+
+    bg_color: 0.5,0.5,0.5,1
+
+#:import dp kivy.metrics.dp
+
+<LoginScreen>:
+    name: "login"
+
+    FloatLayout:
+        # پس‌زمینه پایه (آبی-مشکی نزدیک‌تر به تم بنر)
+        canvas.before:
+            Color:
+                rgba: 0.02, 0.04, 0.06, 1
+            Rectangle:
+                pos: self.pos
+                size: self.size
+
+        # Glow ملایم و متمرکز فقط پشت سمت چپ (دیگه سمت راست هاله نمی‌گیرد)
+        Widget:
+            size_hint: 1, 1
+            canvas:
+                Color:
+                    rgba: 0.05, 0.18, 0.28, 0.12
+                Ellipse:
+                    pos: (-root.width * 0.35, -root.height * 0.25)
+                    size: (root.width * 1.05, root.height * 1.35)
+
+        # ---- Background banner (NO STRETCH / keep ratio + crop feel) ----
+        Image:
+            id: bg_banner
+            source: app.resource_path("login_banner.png")
+            allow_stretch: True
+            keep_ratio: True
+
+            # عرض بیشتر برای اینکه حس کادر نده و فضا طبیعی‌تر پر بشه
+            size_hint: None, None
+            height: root.height
+            width: self.height * (16/9) * 1.40
+
+            # پن کردن
+            x: -root.width * 0.22
+            y: 0
+
+        # overlay خیلی کم برای خوانایی کارت
+        Widget:
+            size_hint: 1, 1
+            canvas:
+                Color:
+                    rgba: 0, 0, 0, 0.04
+                Rectangle:
+                    pos: self.pos
+                    size: self.size
+
+        # ---- Glass Card ----
+        MDCard:
+            id: glass_card
+            size_hint: None, None
+            size: dp(640), dp(760)
+            pos_hint: {"center_y": 0.5, "right": 0.975}
+            radius: [dp(32), dp(32), dp(32), dp(32)]
+            elevation: 28
+
+            # گلس تیره اما خوانا
+            md_bg_color: (0.10, 0.12, 0.16, 0.78)
+
+            canvas.before:
+                # border آبی خیلی ظریف
+                Color:
+                    rgba: (0.55, 0.75, 1.00, 0.20)
+                Line:
+                    rounded_rectangle: (self.x, self.y, self.width, self.height, self.radius[0])
+                    width: dp(1.2)
+
+                # هایلایت گلس بالایی
+                Color:
+                    rgba: (1, 1, 1, 0.06)
+                RoundedRectangle:
+                    pos: (self.x, self.y + self.height * 0.58)
+                    size: (self.width, self.height * 0.42)
+                    radius: self.radius
+
+            MDBoxLayout:
+                orientation: "vertical"
+                padding: dp(48)
+                spacing: dp(18)
+
+                # لوگو
+                Image:
+                    source: app.resource_path("logob.png")
+                    size_hint: None, None
+                    size: dp(220), dp(175)
+                    allow_stretch: True
+                    keep_ratio: True
+                    pos_hint: {"center_x": 0.5}
+
+                # تیتر/ساب‌تیتر
+                MDLabel:
+                    text: "Welcome "
+                    halign: "center"
+                    font_name: default_emoji_font
+                    font_style: "H5"
+                    theme_text_color: "Custom"
+                    text_color: (1, 1, 1, 0.95)
+
+                MDLabel:
+                    text: "Sign in to continue"
+                    halign: "center"
+                    font_name: default_emoji_font
+                    font_style: "Body2"
+                    theme_text_color: "Custom"
+                    text_color: (1, 1, 1, 0.68)
+
+                Widget:
+                    size_hint_y: None
+                    height: dp(6)
+
+                # -------- Username Field --------
+                MDCard:
+                    radius: [dp(16), dp(16), dp(16), dp(16)]
+                    elevation: 0
+                    md_bg_color: (1, 1, 1, 0.96)
+                    size_hint_y: None
+                    height: dp(64)
+
+                    MDBoxLayout:
+                        padding: [dp(16), dp(10), dp(16), dp(6)]
+                        orientation: "vertical"
+
+                        MDTextField:
+                            id: login_username
+                            hint_text: "Username"
+                            on_text: root.on_password_text(self, self.text)
+                            input_filter: "int"
+                            font_name: default_emoji_font
+                            mode: "line"
+                            size_hint_y: None
+                            height: dp(38)
+
+                            fill_color_normal: 0, 0, 0, 0
+                            fill_color_focus:  0, 0, 0, 0
+                            background_color:  0, 0, 0, 0
+
+                            text_color: (0.07, 0.08, 0.10, 1)
+                            hint_text_color: (0.40, 0.43, 0.50, 1)
+                            line_color_normal: (0, 0, 0, 0.10)
+                            line_color_focus: (0.12, 0.48, 0.95, 1)
+
+                            on_text_validate: root.on_enter_username()
+
+                # -------- Password Field --------
+                MDCard:
+                    radius: [dp(16), dp(16), dp(16), dp(16)]
+                    elevation: 0
+                    md_bg_color: (1, 1, 1, 0.96)
+                    size_hint_y: None
+                    height: dp(64)
+
+                    MDBoxLayout:
+                        padding: [dp(16), dp(10), dp(16), dp(6)]
+                        orientation: "vertical"
+
+                        MDTextField:
+                            id: login_password
+                            hint_text: "Password"
+                            on_text: root.on_password_text(self, self.text)
+                            input_filter: "int"
+                            font_name: default_emoji_font
+                            password: True
+                            mode: "line"
+                            size_hint_y: None
+                            height: dp(38)
+
+                            fill_color_normal: 0, 0, 0, 0
+                            fill_color_focus:  0, 0, 0, 0
+                            background_color:  0, 0, 0, 0
+
+                            text_color: (0.07, 0.08, 0.10, 1)
+                            hint_text_color: (0.40, 0.43, 0.50, 1)
+                            line_color_normal: (0, 0, 0, 0.10)
+                            line_color_focus: (0.12, 0.48, 0.95, 1)
+
+                            on_text_validate: root.on_enter_password()
+
+                Widget:
+                    size_hint_y: None
+                    height: dp(10)
+
+                # ✅ دکمه (Hover-enabled)
+                HoverMDRaisedButton:
+                    id: login_btn
+                    text: "Login"
+                    font_name: default_emoji_font
+                    md_bg_color: (0.12, 0.48, 0.95, 1)
+                    text_color: 1, 1, 1, 1
+                    font_size: "18sp"
+                    size_hint_x: 1
+                    size_hint_y: None
+                    height: dp(54)
+                    elevation: 14
+                    on_release: root.validate_login(login_username.text, login_password.text)
+
+                # لینک (اگر HoverMDTextButton ساختی، این رو تبدیل کن. اگر نه، همون MDLabel بمونه.)
+                MDLabel:
+                    text: "Forgot password?"
+                    font_name: default_emoji_font
+                    halign: "right"
+                    theme_text_color: "Custom"
+                    text_color: (0.60, 0.75, 1.00, 0.85)
+                    size_hint_y: None
+                    height: dp(22)
+
+                # ارور
+                MDLabel:
+                    id: login_error
+                    text: ""
+                    font_name: default_emoji_font
+                    halign: "center"
+                    theme_text_color: "Custom"
+                    text_color: (1, 0.30, 0.30, 1)
+                    size_hint_y: None
+                    height: dp(28)
+
+
+
+#------------------PatientScreen_______________
+<PatientsScreen>:
+    FloatLayout:
+        canvas.before:
+            Color:
+                rgba: 0.1, 0.1, 0.12, 1
+            RoundedRectangle:
+                pos: self.pos
+                size: self.size
+                radius: [25]
+
+        # ---------- Header ----------
+        BoxLayout:
+            orientation: "horizontal"
+            size_hint_y: 0.12
+            padding: [30, 10]
+            pos_hint: {"top": 1}
+
+            # Doctor name (LEFT) با ایموجی
+            Label:
+                id: doctor_name
+                text: "🧑‍⚕️Dr.  " + root.doctor_display_name
+                font_name: default_emoji_font
+                font_size: 30
+                color: 0.85,0.85,0.85,1
+                halign: "left"
+                valign: "middle"
+                text_size: self.size
+
+            Widget:
+                size_hint_x: 1
+
+            # ---------- عکس سمت راست ----------
+            Image:
+                source: app.resource_path("logob.png")   # عکس توی پوشه پروژه
+                size_hint: None, None
+                size: 100, 100          # اندازه متوسط
+                allow_stretch: True
+                keep_ratio: True
+                pos_hint: {"center_y": 0.5}
+
+        # ---------- Content ----------
+        BoxLayout:
+            orientation: "vertical"
+            size_hint: 0.85, 0.78
+            spacing: 10
+            pos_hint: {"center_x": 0.5, "center_y": 0.42}
+
+            # عنوان بیماران بالا سمت چپ با ایموجی
+            BoxLayout:
+                size_hint_y: None
+                height: 40
+                spacing: 5
+                orientation: "horizontal"
+
+                Label:  # ایموجی
+                    text: "👤"
+                    font_name: default_emoji_font
+                    font_size: 30
+                    color: 1,1,1,1
+                    size_hint_x: None
+                    width: 40
+                    halign: "center"
+                    valign: "middle"
+                    text_size: self.size
+
+                Label:  # متن Patients
+                    id: patients_title
+                    text: root.add_patient_text.replace("➕","").strip()
+                    font_name: default_emoji_font
+                    font_size: 30
+                    color: 1,1,1,1
+                    halign: "left"
+                    valign: "middle"
+                    text_size: self.size
+
+            # ---------- ScrollView بیماران ----------
+            ScrollView:
+                do_scroll_x: False
+
+                GridLayout:
+                    id: patients_container
+                    cols: 1
+                    size_hint_y: None
+                    height: self.minimum_height
+                    spacing: 15
+                    padding: [10, 15]
+
+            # دکمه افزودن بیمار با ایموجی ➕
+            HoverButton:
+                text: "➕ " + root.add_patient_text
+                font_name: default_emoji_font
+                font_size: 24
+                size_hint_y: None
+                height: 65
+                background_normal: ""
+                background_color: 0.5,0.2,0.7,1
+                color: 1,1,1,1
+                halign: "center"
+                valign: "middle"
+                text_size: self.size
+                on_press: root.add_dummy_patient()
+
+#-----------------PatienthistoryScreen----------
+#:kivy 2.2.0
+#:import dp kivy.metrics.dp
+
+# =========================
+#  IconImageButton (Modern)
+# =========================
+<IconImageButton>:
+    background_normal: ""
+    background_down: ""
+    background_color: 0,0,0,0
+    border: 0,0,0,0
+
+    canvas.before:
+        PushMatrix
+        Scale:
+            origin: self.center
+            x: root.scale
+            y: root.scale
+
+        # Shadow (soft)
+        Color:
+            rgba: 0, 0, 0, 0.50
+        RoundedRectangle:
+            pos: (self.x, self.y - dp(6))
+            size: self.size
+            radius: [root.radius]
+
+        # Card base
+        Color:
+            rgba: 0.10, 0.10, 0.12, 1
+        RoundedRectangle:
+            pos: self.pos
+            size: self.size
+            radius: [root.radius]
+
+        # Glow outline
+        Color:
+            rgba: (root.accent_rgba[0], root.accent_rgba[1], root.accent_rgba[2], 0.16 + 0.28*root.glow)
+        Line:
+            width: dp(1.2) + dp(0.9)*root.glow
+            rounded_rectangle: (self.x+dp(1.5), self.y+dp(1.5), self.width-dp(3), self.height-dp(3), root.radius)
+
+    canvas.after:
+        PopMatrix
+
+    # تصویر داخل StencilView => گوشه‌ها clip می‌شن
+    Image:
+        source: root.source
+        pos: root.pos
+        size: root.size
+        allow_stretch: True
+        keep_ratio: False
+
+
+# =========================
+#   PatientHistoryScreen
+# =========================
+<PatientHistoryScreen>:
+    FloatLayout:
+        canvas.before:
+            # بک‌گراند تیره
+            Color:
+                rgba: 0.06, 0.06, 0.075, 1
+            Rectangle:
+                pos: self.pos
+                size: self.size
+
+        # ===== Header بالا =====
+        BoxLayout:
+            orientation: "horizontal"
+            size_hint: 1, None
+            height: dp(64)
+            padding: [dp(18), dp(8), dp(18), dp(8)]
+            pos_hint: {"top":1}
+            spacing: dp(10)
+
+            Label:
+                text: f"🧑‍⚕️ Patient: {root.patient_name}"
+                font_size: dp(22)
+                font_name: default_emoji_font
+                color: 0.92,0.92,0.94,1
+                valign: "middle"
+                halign: "left"
+                text_size: self.size
+
+            Widget:
+
+            HoverButton:
+                text: "⬅️"
+                size_hint: None, None
+                size: dp(48), dp(48)
+                font_name: default_emoji_font
+                background_normal: ""
+                background_color: 0.55, 0.22, 0.95, 1
+                color: 1,1,1,1
+                font_size: dp(20)
+                on_release: root.go_back()
+
+        # ===== Patient Menu =====
+        Label:
+            text: "📋 Patient Menu"
+            font_name: default_emoji_font
+            font_size: dp(24)
+            color: 0.92,0.92,0.94,1
+            size_hint_y: None
+            height: dp(40)
+            pos_hint: {"center_x":0.5, "top":0.92}
+            halign: "center"
+            valign: "middle"
+            text_size: self.size
+
+        # ===== سه بنر کنار هم (Portrait) =====
+        BoxLayout:
+            orientation: "horizontal"
+            size_hint: None, None
+            width: dp(1320)
+            height: dp(640)
+            pos_hint: {"center_x":0.5, "center_y":0.48}
+            spacing: dp(18)
+
+            IconImageButton:
+                size_hint: None, None
+                width: dp(420)
+                height: self.parent.height
+                radius: dp(24)
+                source: app.resource_path("evaluation.png")
+                accent_rgba: 0.20, 0.90, 1.00, 1
+                on_release: root.go_to_evaluation()
+
+            IconImageButton:
+                size_hint: None, None
+                width: dp(420)
+                height: self.parent.height
+                radius: dp(24)
+                source: app.resource_path("exercise.png")
+                accent_rgba: 0.30, 1.00, 0.45, 1
+                on_release: root.go_to_exercise()
+
+            IconImageButton:
+                size_hint: None, None
+                width: dp(420)
+                height: self.parent.height
+                radius: dp(24)
+                source: app.resource_path("history.png")
+                accent_rgba: 0.65, 0.40, 1.00, 1
+                on_release: root.go_to_history()
+
+#------------------PatientHistory___________
+<PatientHistoryDetailScreen>:
+    FloatLayout:
+        canvas.before:
+            Color:
+                rgba: 0.1,0.1,0.12,1
+            Rectangle:
+                pos: self.pos
+                size: self.size
+
+        # ===== Header =====
+        FloatLayout:
+            size_hint_y: 0.12
+            pos_hint: {"top":1}
+
+            # اسم بیمار بالا سمت چپ
+            Label:
+                text: f"🧑‍⚕️ {root.patient_name}"
+                font_name: "seguiemj"
+                font_size: 28
+                color: 0.85,0.85,0.85,1
+                size_hint: None, None
+                size: self.texture_size
+                pos_hint: {"x":0.02, "center_y":0.5}
+
+            # عنوان وسط
+            Label:
+                text: "📜 Patient History"
+                font_name: "seguiemj"
+                font_size: 34
+                color: 1,1,1,1
+                size_hint: None, None
+                size: self.texture_size
+                pos_hint: {"center_x":0.5, "center_y":0.5}
+
+            # دکمه بازگشت بالا سمت راست
+            HoverButton:
+                text: "⬅️"
+                size_hint: None, None
+                size: 42, 42
+                pos_hint: {"right":0.98, "center_y":0.5}
+                background_normal: ""
+                background_color: 0.55,0.25,0.75,1
+                font_name: "seguiemj"
+                font_size: 20
+                on_release: root.go_back()
+
+        # ===== Scrollable History List =====
+        ScrollView:
+            size_hint: 0.95, 0.82
+            pos_hint: {"center_x":0.5, "y":0.03}
+            do_scroll_x: False
+
+            GridLayout:
+                id: sessions_grid
+                cols: 1
+                font_name: "seguiemj"
+                size_hint_y: None
+                height: self.minimum_height
+                spacing: 5
+                padding: [10, 10, 10, 10]
+#_________________Session_______________________
+# ---------- Nice reusable widgets ----------
+<NiceField@BoxLayout>:
+    orientation: "horizontal"
+    size_hint_y: None
+    height: 58
+    padding: [16, 10, 16, 10]
+    spacing: 12
+    canvas.before:
+        Color:
+            rgba: 0.15, 0.15, 0.18, 1
+        RoundedRectangle:
+            pos: self.pos
+            size: self.size
+            radius: [18, 18, 18, 18]
+    canvas.after:
+        Color:
+            rgba: 0.6, 0.5, 0.8, 0.35
+        Line:
+            rounded_rectangle: (*self.pos, *self.size, 18, 18, 18, 18)
+            width: 1.2
+
+<NiceSpinnerOption@Button>:
+    font_name: default_emoji_font
+    font_size: 22
+    size_hint_y: None
+    height: 52
+    halign: "center"
+    valign: "middle"
+    text_size: self.size
+    background_normal: ""
+    background_color: 0.22, 0.22, 0.26, 1
+    color: 1, 1, 1, 1
+
+
+<SessionScreen>:
+    FloatLayout:
+        canvas.before:
+            Color:
+                rgba: 0.1, 0.1, 0.12, 1
+            RoundedRectangle:
+                pos: self.pos
+                size: self.size
+                radius: [25, 25, 25, 25]
+
+        # ---------- Header ----------
+        BoxLayout:
+            orientation: "horizontal"
+            size_hint_y: None
+            height: 80
+            padding: [30, 10]
+            pos_hint: {"top": 1}
+
+            Label:
+                id: patient_label
+                text: "🧑‍🦱 " + root.patient_name
+                font_name: default_emoji_font
+                font_size: 30
+                color: 0.85,0.85,0.85,1
+                halign: "left"
+                valign: "middle"
+                text_size: self.size
+
+            Widget:
+
+            Label:
+                text: "📅 New session"
+                font_name: default_emoji_font
+                font_size: 35
+                color: 1,1,1,1
+                halign: "right"
+                valign: "middle"
+                text_size: self.size
+
+        # ---------- Content ----------
+        ScrollView:
+            size_hint: 0.85, 0.78
+            pos_hint: {"center_x": 0.5, "center_y": 0.43}
+            do_scroll_x: False
+
+            GridLayout:
+                id: session_container
+                cols: 1
+                size_hint_y: None
+                height: self.minimum_height
+                spacing: 16
+                padding: [10, 15]
+
+                # ===== Date (بزرگ‌تر و خواناتر) =====
+                NiceField:
+                    height: 72
+                    padding: [16, 14, 16, 14]
+
+                    Label:
+                        text: "📆 Date:"
+                        font_name: default_emoji_font
+                        font_size: 24
+                        color: 1,1,1,1
+                        size_hint_x: None
+                        width: 170
+                        halign: "left"
+                        valign: "middle"
+                        text_size: self.size
+
+                    TextInput:
+                        id: date_input
+                        text: ""
+                        readonly: True
+                        multiline: False
+                        font_name: default_emoji_font
+                        font_size: 26
+                        foreground_color: 0,0,0,1
+                        hint_text: "yyyy-mm-dd"
+                        hint_text_color: 0.2,0.2,0.2,1
+                        background_normal: ""
+                        background_color: 0.92, 0.92, 0.92, 1
+                        padding: [16, 16, 16, 16]
+
+                # ===== Duration (لیست شیک) =====
+                NiceField:
+                    Label:
+                        text: "⏱️ Duration:"
+                        font_name: default_emoji_font
+                        font_size: 24
+                        color: 1,1,1,1
+                        size_hint_x: None
+                        width: 170
+                        halign: "left"
+                        valign: "middle"
+                        text_size: self.size
+
+                    HoverSpinner:
+                        id: duration_spinner
+                        text: "30 min"
+                        values: ["30 min", "60 min", "90 min", "120 min", "150 min", "180 min", "210 min", "240 min"]
+                        option_cls: "NiceSpinnerOption"
+                        font_name: default_emoji_font
+                        font_size: 24
+                        background_normal: ""
+                        background_color: 0.25, 0.25, 0.30, 1
+                        color: 1,1,1,1
+                        size_hint_y: None
+                        height: 44
+                        canvas.before:
+                            Color:
+                                rgba: self.background_color
+                            RoundedRectangle:
+                                pos: self.pos
+                                size: self.size
+                                radius: [14, 14, 14, 14]
+
+                # ===== Notes (فقط انگلیسی) =====
+                BoxLayout:
+                    orientation: "vertical"
+                    size_hint_y: None
+                    height: 170
+                    padding: [16, 12, 16, 12]
+                    spacing: 8
+                    canvas.before:
+                        Color:
+                            rgba: 0.15, 0.15, 0.18, 1
+                        RoundedRectangle:
+                            pos: self.pos
+                            size: self.size
+                            radius: [18, 18, 18, 18]
+                    canvas.after:
+                        Color:
+                            rgba: 0.6, 0.5, 0.8, 0.35
+                        Line:
+                            rounded_rectangle: (*self.pos, *self.size, 18, 18, 18, 18)
+                            width: 1.2
+
+                    Label:
+                        text: "📝 Note (English only)"
+                        font_name: default_emoji_font
+                        font_size: 22
+                        color: 1,1,1,1
+                        size_hint_y: None
+                        height: 28
+                        halign: "left"
+                        valign: "middle"
+                        text_size: self.size
+
+                    EnglishOnlyTextInput:
+                        id: notes_input
+                        hint_text: "Write your note here..."
+                        font_name: default_emoji_font
+                        font_size: 22
+                        halign: "left"
+                        foreground_color: (0, 0, 0, 1)
+                        hint_text_color: (0.25, 0.25, 0.25, 1)
+                        multiline: True
+                        background_normal: ""
+                        background_color: 0.92, 0.92, 0.92, 1
+                        padding: [14, 12, 14, 12]
+
+                # ===== Error =====
+                Label:
+                    id: error_label
+                    text: ""
+                    font_name: default_emoji_font
+                    font_size: 20
+                    color: 1, 0.35, 0.35, 1
+                    size_hint_y: None
+                    height: 30
+                    halign: "center"
+                    valign: "middle"
+                    text_size: self.size
+
+        # ---------- Buttons پایین صفحه ----------
+        BoxLayout:
+            orientation: "horizontal"
+            size_hint: 0.85, None
+            height: 75
+            spacing: 20
+            pos_hint: {"center_x": 0.5, "y": 0.03}
+
+            RoundedButton:
+                text: "💾 Record the session"
+                font_name: default_emoji_font
+                font_size: 24
+                bg_color: 0.5, 0.2, 0.7, 1
+                size_hint_x: 1.5
+                on_press:
+                    self.bg_color = (0.4, 0.15, 0.6, 1)
+                on_release:
+                    self.bg_color = (0.5, 0.2, 0.7, 1)
+                    root.save_session()
+
+            RoundedButton:
+                text: "❌ Cancel"
+                font_name: default_emoji_font
+                font_size: 24
+                bg_color: 0.7, 0.2, 0.2, 1
+                size_hint_x: 1
+                on_press:
+                    self.bg_color = (0.55, 0.15, 0.15, 1)
+                on_release:
+                    self.bg_color = (0.7, 0.2, 0.2, 1)
+                    root.cancel()
+
+#------------------MainScreen__________________
+<MainScreen>:
+    name: "main"
+
+    BoxLayout:
+        orientation: "vertical"
+        padding: [20, 60, 20, 20]  # فاصله بالای بیشتر برای پایین آمدن محتوا
+        spacing: 20
+        canvas.before:
+            Color:
+                rgba: 0.1,0.1,0.12,1
+            RoundedRectangle:
+                pos: self.pos
+                size: self.size
+                radius: [25, 25, 25, 25]
+
+        # ---------- Top Bar (Back Button - Top Right) ----------
+        BoxLayout:
+            size_hint_y: None
+            height: 50
+            padding: [0, 0, 0, 0]
+
+            Widget:
+
+            HoverButton:
+                text: "⬅️"
+                font_name: default_emoji_font
+                font_size: 20
+                size_hint: None, None
+                size: 140, 45
+                background_normal: ""
+                background_color: 0.5,0.3,0.7,1
+                on_press: app.root.current = "session"
+                canvas.before:
+                    Color:
+                        rgba: self.background_color
+                    RoundedRectangle:
+                        pos: self.pos
+                        size: self.size
+                        radius: [18,18,18,18]
+
+        # ---------- Patient Info Box ----------
+        BoxLayout:
+            orientation: "vertical"
+            size_hint_y: None
+            height: 80
+            padding: [10,10]
+            canvas.before:
+                Color:
+                    rgba: 0.15,0.15,0.18,1
+                RoundedRectangle:
+                    pos: self.pos
+                    size: self.size
+                    radius: [15, 15, 15, 15]
+
+            Label:
+                id: patient_header_label
+                text: root.get_patient_header()
+                font_name: default_emoji_font
+                font_size: 24
+                bold: True
+                color: 1,1,1,1
+                halign: "left"
+                valign: "middle"
+                text_size: self.size
+
+        # ---------- Instruction Box (Shiny & Rounded) ----------
+        BoxLayout:
+            orientation: "vertical"
+            size_hint_y: None
+            height: 120
+            padding: [20,20]
+            canvas.before:
+                # سایه ملایم پشت کادر
+                Color:
+                    rgba: 0,0,0,0.2
+                RoundedRectangle:
+                    pos: self.x+2, self.y-2
+                    size: self.size
+                    radius: [25, 25, 25, 25]
+                # رنگ اصلی کادر
+                Color:
+                    rgba: 0.15,0.15,0.18,1
+                RoundedRectangle:
+                    pos: self.pos
+                    size: self.size
+                    radius: [25, 25, 25, 25]
+            canvas.after:
+                # حاشیه بنفش دور کادر
+                Color:
+                    rgba: 0.6,0.5,0.8,1
+                Line:
+                    rounded_rectangle: (*self.pos, *self.size, 25)
+                    width: 2
+
+            Label:
+                text: "🦴 Select the joint for evaluation 🦴"
+                font_name: default_emoji_font
+                font_size: 32
+                bold: True
+                color: 1,1,1,1
+                halign: "center"
+                valign: "middle"
+                text_size: self.size
+
+        # ---------- Joints Grid (ScrollView with Shiny Rounded Box) ----------
+        ScrollView:
+            size_hint_y: 1
+            BoxLayout:
+                orientation: "vertical"
+                padding: [15,15]
+                spacing: 15
+                size_hint_y: None
+                height: self.minimum_height
+                canvas.before:
+                    # سایه ملایم پشت کادر دکمه‌ها
+                    Color:
+                        rgba: 0,0,0,0.15
+                    RoundedRectangle:
+                        pos: self.x+2, self.y-2
+                        size: self.size
+                        radius: [25, 25, 25, 25]
+                    # رنگ اصلی کادر دکمه‌ها
+                    Color:
+                        rgba: 0.25,0.25,0.28,1
+                    RoundedRectangle:
+                        pos: self.pos
+                        size: self.size
+                        radius: [25,25,25,25]
+                canvas.after:
+                    # حاشیه بنفش دور کادر
+                    Color:
+                        rgba: 0.6,0.5,0.8,1
+                    Line:
+                        rounded_rectangle: (*self.pos, *self.size, 25, 25, 25, 25)  # ✅ حتما ۴ عدد
+                        width: 2
+
+                GridLayout:
+                    id: joints_grid
+                    cols: 2
+                    row_default_height: 80
+                    row_force_default: True
+                    col_default_width: (self.width - 40)/2
+                    col_force_default: True
+                    spacing: 10
+                    size_hint_y: None
+                    height: self.minimum_height
+
+                    # ---------- Shoulder ----------
+                    HoverButton:
+                        text: "🦾 Right Shoulder"
+                        font_name: default_emoji_font
+                        font_size: 24
+                        background_normal: ""
+                        background_color: 0.5,0.3,0.7,1
+                        on_press: root.go_to("right shoulder")
+                        canvas.before:
+                            Color:
+                                rgba: self.background_color
+                            RoundedRectangle:
+                                pos: self.pos
+                                size: self.size
+                                radius: [25,25,25,25]
+
+                    HoverButton:
+                        text: "🦾 Left Shoulder"
+                        font_name: default_emoji_font
+                        font_size: 24
+                        background_normal: ""
+                        background_color: 0.5,0.3,0.7,1
+                        on_press: root.go_to("left shoulder")
+                        canvas.before:
+                            Color:
+                                rgba: self.background_color
+                            RoundedRectangle:
+                                pos: self.pos
+                                size: self.size
+                                radius: [25,25,25,25]
+
+                    # ---------- Elbow ----------
+                    HoverButton:
+                        text: "💪 Right Elbow"
+                        font_name: default_emoji_font
+                        font_size: 24
+                        background_normal: ""
+                        background_color: 0.5,0.3,0.7,1
+                        on_press: root.go_to("Right elbow")
+                        canvas.before:
+                            Color:
+                                rgba: self.background_color
+                            RoundedRectangle:
+                                pos: self.pos
+                                size: self.size
+                                radius: [25,25,25,25]
+
+                    HoverButton:
+                        text: "💪 Left Elbow"
+                        font_name: default_emoji_font
+                        font_size: 24
+                        background_normal: ""
+                        background_color: 0.5,0.3,0.7,1
+                        on_press: root.go_to("Left elbow")
+                        canvas.before:
+                            Color:
+                                rgba: self.background_color
+                            RoundedRectangle:
+                                pos: self.pos
+                                size: self.size
+                                radius: [25,25,25,25]
+
+                    # ---------- Fingers ----------
+                    HoverButton:
+                        text: "✋ Fingers"
+                        font_name: default_emoji_font
+                        font_size: 24
+                        background_normal: ""
+                        background_color: 0.5,0.3,0.7,1
+                        on_press: root.go_to("fingers")
+                        canvas.before:
+                            Color:
+                                rgba: self.background_color
+                            RoundedRectangle:
+                                pos: self.pos
+                                size: self.size
+                                radius: [25,25,25,25]
+
+                    # ---------- Neck ----------
+                    HoverButton:
+                        text: "🧑‍🦱 Neck"
+                        font_name: default_emoji_font
+                        font_size: 24
+                        background_normal: ""
+                        background_color: 0.5,0.3,0.7,1
+                        on_press: root.go_to("Neck")
+                        canvas.before:
+                            Color:
+                                rgba: self.background_color
+                            RoundedRectangle:
+                                pos: self.pos
+                                size: self.size
+                                radius: [25,25,25,25]
+
+                    # ---------- Knee ----------
+                    HoverButton:
+                        text: "🦵 Right Knee"
+                        font_name: default_emoji_font
+                        font_size: 24
+                        background_normal: ""
+                        background_color: 0.5,0.3,0.7,1
+                        on_press: root.go_to("Right knee")
+                        canvas.before:
+                            Color:
+                                rgba: self.background_color
+                            RoundedRectangle:
+                                pos: self.pos
+                                size: self.size
+                                radius: [25,25,25,25]
+
+                    HoverButton:
+                        text: "🦵 Left Knee"
+                        font_name: default_emoji_font
+                        font_size: 24
+                        background_normal: ""
+                        background_color: 0.5,0.3,0.7,1
+                        on_press: root.go_to("Left knee")
+                        canvas.before:
+                            Color:
+                                rgba: self.background_color
+                            RoundedRectangle:
+                                pos: self.pos
+                                size: self.size
+                                radius: [25,25,25,25]
+
+                    # ---------- Hip ----------
+                    HoverButton:
+                        text: "🦿 Left Hip"
+                        font_name: default_emoji_font
+                        font_size: 24
+                        background_normal: ""
+                        background_color: 0.5,0.3,0.7,1
+                        on_press: root.go_to("Left Hip")
+                        canvas.before:
+                            Color:
+                                rgba: self.background_color
+                            RoundedRectangle:
+                                pos: self.pos
+                                size: self.size
+                                radius: [25,25,25,25]
+
+                    HoverButton:
+                        text: "🦿 Right Hip"
+                        font_name: default_emoji_font
+                        font_size: 24
+                        background_normal: ""
+                        background_color: 0.5,0.3,0.7,1
+                        on_press: root.go_to("Right Hip")
+                        canvas.before:
+                            Color:
+                                rgba: self.background_color
+                            RoundedRectangle:
+                                pos: self.pos
+                                size: self.size
+                                radius: [25,25,25,25]
+
+# ----------------Left Elbow ----------------
+<ElbowScreen>:
+    BoxLayout:
+        orientation: 'vertical'
+        padding: 15
+        spacing: 12
+        canvas.before:
+            Color:
+                rgba: 0.1,0.1,0.12,1
+            RoundedRectangle:
+                pos: self.pos
+                size: self.size
+                radius: [20, 20, 20, 20]
+
+        # ⬅️ Back Button
+        FloatLayout:
+            size_hint_y: None
+            height: 40
+            HoverButton:
+                text: "⬅️"
+                size_hint: None, None
+                size: 42, 42
+                pos_hint: {"right": 1, "top": 1}
+                background_normal: ""
+                background_color: 0.55,0.25,0.75,1
+                font_name: default_emoji_font
+                font_size: 20
+                on_release: root.go_back()
+
+        # 🦾 Header
+        Label:
+            id: txt_elbow
+            text: "🦾 Evaluation of the Left Elbow joint"
+            font_name: default_emoji_font
+            font_size: 26
+            size_hint_y: None
+            height: 45
+            color: 1,1,1,1
+            halign: "center"
+            valign: "middle"
+            text_size: self.size
+
+        # 📊 Status
+        Label:
+            id: snapshot_status_label
+            text: "📊 Status"
+            size_hint_y: None
+            height: 30
+            font_size: 24
+            color: 0,1,0,1
+            halign: "center"
+            valign: "middle"
+            font_name: default_emoji_font
+
+        # Main Content
+        BoxLayout:
+            orientation: 'horizontal'
+            spacing: 12
+
+            # 🎥 Left (Camera + Bars)
+            BoxLayout:
+                orientation: 'vertical'
+                size_hint_x: 0.6
+                spacing: 10
+
+                Label:
+                    text: "📷 Live Camera"
+                    size_hint_y: None
+                    height: 25
+                    font_size: 24
+                    font_name: default_emoji_font
+                    halign: "center"
+                    color: 1,1,1,1
+
+                Image:
+                    id: cam_feed
+                    allow_stretch: True
+                    keep_ratio: True
+
+                BoxLayout:
+                    orientation: 'vertical'
+                    spacing: 5
+                    size_hint_y: None
+                    height: 150
+
+                    Label:
+                        id: left_ext_label
+                        text: "↗️ Extension: 0°"
+                        font_name: default_emoji_font
+                        font_size: 16
+                        color: 1,1,1,1
+
+                    ProgressBar:
+                        id: left_ext_bar
+                        max: 180
+
+                    Label:
+                        id: left_flex_label
+                        text: "↘️ Flexion: 0°"
+                        font_name: default_emoji_font
+                        font_size: 16
+                        color: 1,1,1,1
+
+                    ProgressBar:
+                        id: left_flex_bar
+                        max: 180
+
+            # 📸 Right (Snapshot + Sliders + Save ROM)
+            BoxLayout:
+                orientation: 'vertical'
+                size_hint_x: 0.4
+                spacing: 10
+                padding: 10
+                canvas.before:
+                    Color:
+                        rgba: 0.18,0.18,0.22,1
+                    RoundedRectangle:
+                        pos: self.pos
+                        size: self.size
+                        radius: [15, 15, 15, 15]
+
+                Label:
+                    text: "🖼️ Snapshot"
+                    size_hint_y: None
+                    height: 25
+                    font_size: 24
+                    font_name: default_emoji_font
+                    halign: "center"
+                    color: 1,1,1,1
+
+                Image:
+                    id: snapshot_img
+                    allow_stretch: True
+                    keep_ratio: True
+
+                Label:
+                    id: snapshot_angle_big
+                    text: "📐 Angle"
+                    font_name: default_emoji_font
+                    font_size: 38
+                    color: 1,1,0.2,1
+                    halign: "center"
+                    valign: "middle"
+                    text_size: self.size
+
+                HoverButton:
+                    id: btn_capture
+                    size_hint_y: None
+                    height: 45
+                    background_normal: ""
+                    background_color: 0.55,0.25,0.75,1
+                    font_name: default_emoji_font
+                    font_size: 20
+                    text: "🎥 Record Angles"
+                    on_press: root.capture_image()
+
+                # 🎚️ Sliders + Save ROM Section (کادر روشن‌تر و اضولی)
+                BoxLayout:
+                    orientation: 'vertical'
+                    spacing: 8
+                    size_hint_y: None
+                    height: 220
+                    padding: 10
+                    canvas.before:
+                        Color:
+                            rgba: 0.22,0.22,0.25,1  # رنگ روشن‌تر
+                        RoundedRectangle:
+                            pos: self.pos
+                            size: self.size
+                            radius: [12, 12, 12, 12]
+
+                    Label:
+                        text: f"🔽 Min Angle: {int(root.min_elbow_angle)}°"
+                        font_name: default_emoji_font
+                        font_size: 16
+                        color: 1,1,1,1
+                        size_hint_y: None
+                        height: 30
+
+                    HoverSlider:
+                        min: 0
+                        max: 180
+                        value: root.min_elbow_angle
+                        on_value: root.min_elbow_angle = int(self.value)
+
+                    Label:
+                        text: f"🔼 Max Angle: {int(root.max_elbow_angle)}°"
+                        font_name: default_emoji_font
+                        font_size: 16
+                        color: 1,1,1,1
+                        size_hint_y: None
+                        height: 30
+
+                    HoverSlider:
+                        min: 0
+                        max: 180
+                        value: root.max_elbow_angle
+                        on_value: root.max_elbow_angle = int(self.value)
+
+                    HoverButton:
+                        text: "💾 Save ROM"
+                        size_hint_y: None
+                        height: 45
+                        background_normal: ""
+                        background_color: 0, 0.7, 0, 1  # سبز
+                        font_name: default_emoji_font
+                        font_size: 18
+                        on_press: root.save_rom()
+#_________________Right Elbow____________
+<RightElbowScreen>:
+    BoxLayout:
+        orientation: 'vertical'
+        padding: 15
+        spacing: 12
+        canvas.before:
+            Color:
+                rgba: 0.1, 0.1, 0.12, 1
+            RoundedRectangle:
+                pos: self.pos
+                size: self.size
+                radius: [20, 20, 20, 20]
+
+        # ⬅️ Back Button
+        FloatLayout:
+            size_hint_y: None
+            height: 40
+            HoverButton:
+                text: "⬅️"
+                size_hint: None, None
+                size: 42, 42
+                pos_hint: {"right": 1, "top": 1}
+                background_normal: ""
+                background_color: 0.55, 0.25, 0.75, 1
+                font_name: default_emoji_font
+                font_size: 20
+                on_release: root.go_back()
+
+        # 🦾 Header
+        Label:
+            id: txt_elbow
+            text: "🦾 Evaluation of the Right Elbow Joint"
+            font_name: default_emoji_font
+            font_size: 26
+            size_hint_y: None
+            height: 45
+            color: 1,1,1,1
+            halign: "center"
+            valign: "middle"
+            text_size: self.size
+
+        # 📊 Status
+        Label:
+            id: snapshot_status_label
+            text: "📊 Status"
+            size_hint_y: None
+            height: 30
+            font_size: 24
+            color: 0,1,0,1
+            halign: "center"
+            valign: "middle"
+            font_name: default_emoji_font
+
+        # Main Content
+        BoxLayout:
+            orientation: 'horizontal'
+            spacing: 12
+
+            # 🎥 Left (Camera + Bars)
+            BoxLayout:
+                orientation: 'vertical'
+                size_hint_x: 0.6
+                spacing: 10
+
+                Label:
+                    text: "📷 Live Camera"
+                    size_hint_y: None
+                    height: 25
+                    font_size: 24
+                    font_name: default_emoji_font
+                    halign: "center"
+                    color: 1,1,1,1
+
+                Image:
+                    id: cam_feed
+                    allow_stretch: True
+                    keep_ratio: True
+
+                BoxLayout:
+                    orientation: 'vertical'
+                    spacing: 5
+                    size_hint_y: None
+                    height: 150
+
+                    Label:
+                        id: right_ext_label
+                        text: "↗️ Extension: 0°"
+                        font_name: default_emoji_font
+                        font_size: 16
+                        color: 1,1,1,1
+
+                    ProgressBar:
+                        id: right_ext_bar
+                        max: 180
+
+                    Label:
+                        id: right_flex_label
+                        text: "↘️ Flexion: 0°"
+                        font_name: default_emoji_font
+                        font_size: 16
+                        color: 1,1,1,1
+
+                    ProgressBar:
+                        id: right_flex_bar
+                        max: 180
+
+            # 📸 Right (Snapshot + ROM Section)
+            BoxLayout:
+                orientation: 'vertical'
+                size_hint_x: 0.4
+                spacing: 10
+                padding: 10
+                canvas.before:
+                    Color:
+                        rgba: 0.18, 0.18, 0.22, 1
+                    RoundedRectangle:
+                        pos: self.pos
+                        size: self.size
+                        radius: [15, 15, 15, 15]
+
+                Label:
+                    text: "🖼️ Snapshot"
+                    size_hint_y: None
+                    height: 25
+                    font_size: 24
+                    font_name: default_emoji_font
+                    halign: "center"
+                    color: 1,1,1,1
+
+                Image:
+                    id: snapshot_img
+                    allow_stretch: True
+                    keep_ratio: True
+
+                Label:
+                    id: snapshot_angle_big
+                    text: "📐 Angle"
+                    font_name: default_emoji_font
+                    font_size: 38
+                    color: 1,1,0.2,1
+                    halign: "center"
+                    valign: "middle"
+                    text_size: self.size
+
+                HoverButton:
+                    id: btn_capture
+                    size_hint_y: None
+                    height: 45
+                    background_normal: ""
+                    background_color: 0.55, 0.25, 0.75, 1
+                    font_name: default_emoji_font
+                    font_size: 20
+                    text: "🎥 Record Angles"
+                    on_press: root.capture_image()
+
+                # 🎚️ Sliders + Save ROM (Standard ROM Box)
+                BoxLayout:
+                    orientation: 'vertical'
+                    spacing: 8
+                    size_hint_y: None
+                    height: 220
+                    padding: 10
+                    canvas.before:
+                        Color:
+                            rgba: 0.22, 0.22, 0.25, 1
+                        RoundedRectangle:
+                            pos: self.pos
+                            size: self.size
+                            radius: [12, 12, 12, 12]
+
+                    Label:
+                        text: f"🔽 Min Angle: {int(root.min_elbow_angle)}°"
+                        font_name: default_emoji_font
+                        font_size: 16
+                        color: 1,1,1,1
+                        size_hint_y: None
+                        height: 30
+
+                    HoverSlider:
+                        min: 0
+                        max: 180
+                        value: root.min_elbow_angle
+                        on_value: root.min_elbow_angle = int(self.value)
+
+                    Label:
+                        text: f"🔼 Max Angle: {int(root.max_elbow_angle)}°"
+                        font_name: default_emoji_font
+                        font_size: 16
+                        color: 1,1,1,1
+                        size_hint_y: None
+                        height: 30
+
+                    HoverSlider:
+                        min: 0
+                        max: 180
+                        value: root.max_elbow_angle
+                        on_value: root.max_elbow_angle = int(self.value)
+
+                    HoverButton:
+                        text: "💾 Save ROM"
+                        size_hint_y: None
+                        height: 45
+                        background_normal: ""
+                        background_color: 0, 0.7, 0, 1
+                        font_name: default_emoji_font
+                        font_size: 18
+                        on_press: root.save_rom()
+
+# ---------------- left Wrist ----------------
+<LeftWristScreen>:
+    BoxLayout:
+        orientation: 'vertical'
+        padding: 15
+        spacing: 12
+        canvas.before:
+            Color:
+                rgba: 0.1,0.1,0.12,1
+            RoundedRectangle:
+                pos: self.pos
+                size: self.size
+                radius: [20, 20, 20, 20]
+
+        # Back Button
+        FloatLayout:
+            size_hint_y: None
+            height: 40
+            Button:
+                text: "⬅️"
+                size_hint: None, None
+                size: 40,40
+                pos_hint: {"right":1,"top":1}
+                background_normal: ""
+                background_color: 0.7,0.2,0.3,1
+                font_name: default_emoji_font
+                font_size: 20
+                on_release: root.go_back()
+
+        # Header
+        Label:
+            text: "🖐️ Evaluation of the left wrist joint"
+            font_name: default_emoji_font
+            font_size: 26
+            size_hint_y: None
+            height: 45
+            color: 1,1,1,1
+            halign: "center"
+            valign: "middle"
+            text_size: self.size
+
+        # Main Content
+        BoxLayout:
+            orientation: 'horizontal'
+            spacing: 12
+
+            # Left side (Camera + Bars)
+            BoxLayout:
+                orientation: 'vertical'
+                size_hint_x: 0.6
+                spacing: 10
+
+                Image:
+                    id: cam_feed
+                    allow_stretch: True
+                    keep_ratio: True
+
+                BoxLayout:
+                    orientation: 'vertical'
+                    spacing: 5
+                    size_hint_y: None
+                    height: 150
+
+                    Label:
+                        id: ulnar_label
+                        text: "↖️ Ulnar L: 0°"
+                        font_name: default_emoji_font
+                        font_size: 16
+                        color: 1,1,1,1
+                    ProgressBar:
+                        id: ulnar_bar
+                        max: 90
+                        value: 0
+                        canvas.before:
+                            Color:
+                                rgba: (0.2,0.8,0.3,1)
+                            Rectangle:
+                                pos: self.pos
+                                size: self.size
+
+                    Label:
+                        id: radial_label
+                        text: "↗️ Radial L: 0°"
+                        font_name: default_emoji_font
+                        font_size: 16
+                        color: 1,1,1,1
+                    ProgressBar:
+                        id: radial_bar
+                        max: 90
+                        value: 0
+                        canvas.before:
+                            Color:
+                                rgba: (0.2,0.8,0.3,1)
+                            Rectangle:
+                                pos: self.pos
+                                size: self.size
+
+            # Right side (Snapshot + Big Angle + Capture)
+            BoxLayout:
+                orientation: 'vertical'
+                size_hint_x: 0.4
+                spacing: 10
+                padding: 10
+                canvas.before:
+                    Color:
+                        rgba: 0.18,0.18,0.22,1
+                    RoundedRectangle:
+                        pos: self.pos
+                        size: self.size
+                        radius: [15, 15, 15, 15]
+
+                Image:
+                    id: snapshot_img
+                    allow_stretch: True
+                    keep_ratio: True
+
+                Label:
+                    id: snapshot_angle_label
+                    font_name: default_emoji_font
+                    font_size: 20
+                    color: 1,1,1,1
+                    halign: "center"
+                    text_size: self.size
+
+                Label:
+                    id: snapshot_angle_big
+                    font_name: default_emoji_font
+                    font_size: 32
+                    color: 1,1,0.2,1
+                    halign: "center"
+                    valign: "middle"
+                    text_size: self.size
+
+                Button:
+                    size_hint_y: None
+                    height: 45
+                    background_normal: ""
+                    background_color: 0.5,0.2,0.7,1
+                    font_name: default_emoji_font
+                    font_size: 20
+                    text: "📸 Capture"
+                    on_press: root.capture_image()
+
+        # Bottom Sliders
+        BoxLayout:
+            orientation: 'vertical'
+            size_hint: None,None
+            size: 220,110
+            pos_hint: {'right':0.98,'y':0.02}
+            padding: 8
+            spacing: 5
+            canvas.before:
+                Color:
+                    rgba: 0,0,0,0.6
+                RoundedRectangle:
+                    pos: self.pos
+                    size: self.size
+                    radius: [14, 14, 14, 14]
+
+            Label:
+                text: f"🔽 Min Angle: {int(root.min_angle)}°"
+                font_name: default_emoji_font
+                size_hint_y: None
+                height: 30
+            Slider:
+                min: 0
+                max: 90
+                value: root.min_angle
+                on_value: root.set_min_angle(int(self.value))
+
+            Label:
+                text: f"🔼 Max Angle: {int(root.max_angle)}°"
+                font_name: default_emoji_font
+                size_hint_y: None
+                height: 30
+            Slider:
+                min: 0
+                max: 90
+                value: root.max_angle
+                on_value: root.set_max_angle(int(self.value))
+
+#-----------------Right Wrist----------------
+<RightWristScreen>:
+    BoxLayout:
+        orientation: 'vertical'
+        padding: 15
+        spacing: 12
+        canvas.before:
+            Color:
+                rgba: 0.1,0.1,0.12,1
+            RoundedRectangle:
+                pos: self.pos
+                size: self.size
+                radius: [20, 20, 20, 20]
+
+        # Back Button 🔙
+        FloatLayout:
+            size_hint_y: None
+            height: 40
+            Button:
+                text: "←"
+                size_hint: None, None
+                size: 40,40
+                pos_hint: {"right":1,"top":1}
+                background_normal: ""
+                background_color: 0.7,0.2,0.3,1
+                font_size: 20
+                on_release: root.go_back()
+
+        # Header 🖐️
+        Label:
+            text: "Evaluation of the Right Wrist joint"
+            font_name: default_emoji_font
+            font_size: 26
+            size_hint_y: None
+            height: 45
+            color: 1,1,1,1
+            halign: "center"
+            valign: "middle"
+            text_size: self.size
+
+        # Main Content
+        BoxLayout:
+            orientation: 'horizontal'
+            spacing: 12
+
+            # Left side (Camera + Bars 🎥)
+            BoxLayout:
+                orientation: 'vertical'
+                size_hint_x: 0.6
+                spacing: 10
+
+                Image:
+                    id: cam_feed
+                    allow_stretch: True
+                    keep_ratio: True
+
+                BoxLayout:
+                    orientation: 'vertical'
+                    spacing: 5
+                    size_hint_y: None
+                    height: 150
+
+                    Label:
+                        id: ulnar_label
+                        text: "↖️ Ulnar R: 0°"
+                        font_name: default_emoji_font
+                        font_size: 16
+                        color: 1,1,1,1
+                    ProgressBar:
+                        id: ulnar_bar
+                        max: 90
+
+                    Label:
+                        id: radial_label
+                        text: "↗️ Radial R: 0°"
+                        font_name: default_emoji_font
+                        font_size: 16
+                        color: 1,1,1,1
+                    ProgressBar:
+                        id: radial_bar
+                        max: 90
+
+            # Right side (Snapshot + Big Angle + Capture 📸)
+            BoxLayout:
+                orientation: 'vertical'
+                size_hint_x: 0.4
+                spacing: 10
+                padding: 10
+                canvas.before:
+                    Color:
+                        rgba: 0.18,0.18,0.22,1
+                    RoundedRectangle:
+                        pos: self.pos
+                        size: self.size
+                        radius: [15, 15, 15, 15]
+
+                Image:
+                    id: snapshot_img
+                    allow_stretch: True
+                    keep_ratio: True
+
+                Label:
+                    id: snapshot_angle_label
+                    font_name: default_emoji_font
+                    font_size: 20
+                    color: 1,1,1,1
+                    halign: "center"
+                    text_size: self.size
+
+                Label:
+                    id: snapshot_angle_big
+                    font_name: default_emoji_font
+                    font_size: 32
+                    color: 1,1,0.2,1
+                    halign: "center"
+                    valign: "middle"
+                    text_size: self.size
+
+                Button:
+                    size_hint_y: None
+                    height: 45
+                    background_normal: ""
+                    background_color: 0.5,0.2,0.7,1
+                    font_name: default_emoji_font
+                    font_size: 20
+                    text: "📸 Capture"
+                    on_press: root.capture_image()
+
+        # Bottom Sliders 🎛️
+        BoxLayout:
+            orientation: 'vertical'
+            size_hint: None,None
+            size: 220,110
+            pos_hint: {'right':0.98,'y':0.02}
+            padding: 8
+            spacing: 5
+            canvas.before:
+                Color:
+                    rgba: 0,0,0,0.6
+                RoundedRectangle:
+                    pos: self.pos
+                    size: self.size
+                    radius: [14, 14, 14, 14]
+
+            Label:
+                text: f"Min Angle: {int(root.min_angle)}° 🔽"
+                size_hint_y: None
+                font_name: default_emoji_font
+                height: 30
+            Slider:
+                min: 0
+                max: 90
+                value: root.min_angle
+                on_value: root.set_min_angle(int(self.value))
+
+            Label:
+                text: f"Max Angle: {int(root.max_angle)}° 🔼"
+                size_hint_y: None
+                font_name: default_emoji_font
+                height: 30
+            Slider:
+                min: 0
+                max: 90
+                value: root.max_angle
+                on_value: root.set_max_angle(int(self.value))
+
+
+# ----------------Right Knee ----------------
+<RightKneeScreen>:
+    BoxLayout:
+        orientation: 'vertical'
+        padding: 15
+        spacing: 12
+        canvas.before:
+            Color:
+                rgba: 0.1, 0.1, 0.12, 1
+            RoundedRectangle:
+                pos: self.pos
+                size: self.size
+                radius: [20, 20, 20, 20]
+
+        # ⬅️ Back Button
+        FloatLayout:
+            size_hint_y: None
+            height: 42
+            HoverButton:
+                text: "⬅️"
+                size_hint: None, None
+                size: 42, 42
+                pos_hint: {"right": 1, "top": 1}
+                background_normal: ""
+                background_color: 0.55, 0.25, 0.75, 1
+                font_name: default_emoji_font
+                font_size: 20
+                on_release: root.go_back()
+
+        # 🦵 Header
+        Label:
+            id: txt_knee
+            text: "🦵 Evaluation of the Right Knee Joint"
+            font_name: default_emoji_font
+            font_size: 26
+            size_hint_y: None
+            height: 45
+            color: 1,1,1,1
+            halign: "center"
+            valign: "middle"
+            text_size: self.size
+
+        # 📊 Status
+        Label:
+            id: snapshot_status_label
+            text: "📊 Status"
+            size_hint_y: None
+            height: 30
+            font_size: 24
+            font_name: default_emoji_font
+            color: 0,1,0,1
+            halign: "center"
+            valign: "middle"
+
+        # Main Content
+        BoxLayout:
+            orientation: 'horizontal'
+            spacing: 12
+
+            # 🎥 Left (Camera + Bars)
+            BoxLayout:
+                orientation: 'vertical'
+                size_hint_x: 0.6
+                spacing: 10
+
+                Label:
+                    text: "📷 Live Camera"
+                    size_hint_y: None
+                    height: 25
+                    font_size: 24
+                    font_name: default_emoji_font
+                    halign: "center"
+                    color: 1,1,1,1
+
+                Image:
+                    id: cam_feed
+                    allow_stretch: True
+                    keep_ratio: True
+
+                BoxLayout:
+                    orientation: 'vertical'
+                    spacing: 5
+                    size_hint_y: None
+                    height: 250
+
+                    Label:
+                        id: right_knee_ext_label
+                        text: "↗️ Extension: 0°"
+                        font_name: default_emoji_font
+                        font_size: 16
+                        color: 1,1,1,1
+                    ProgressBar:
+                        id: right_knee_ext_bar
+                        max: 180
+
+                    Label:
+                        id: right_knee_flex_label
+                        text: "↘️ Flexion: 0°"
+                        font_name: default_emoji_font
+                        font_size: 16
+                        color: 1,1,1,1
+                    ProgressBar:
+                        id: right_knee_flex_bar
+                        max: 180
+
+            # 📸 Right (Snapshot + ROM Section)
+            BoxLayout:
+                orientation: 'vertical'
+                size_hint_x: 0.4
+                spacing: 10
+                padding: 10
+                canvas.before:
+                    Color:
+                        rgba: 0.18, 0.18, 0.22, 1
+                    RoundedRectangle:
+                        pos: self.pos
+                        size: self.size
+                        radius: [15, 15, 15, 15]
+
+                Label:
+                    text: "🖼️ Snapshot"
+                    size_hint_y: None
+                    height: 25
+                    font_size: 24
+                    font_name: default_emoji_font
+                    halign: "center"
+                    color: 1,1,1,1
+
+                Image:
+                    id: snapshot_img
+                    allow_stretch: True
+                    keep_ratio: True
+
+                Label:
+                    id: snapshot_angle_big
+                    text: "📐 Angle"
+                    font_name: default_emoji_font
+                    font_size: 38
+                    color: 1,1,0.2,1
+                    halign: "center"
+                    valign: "middle"
+                    text_size: self.size
+
+                HoverButton:
+                    id: btn_capture
+                    size_hint_y: None
+                    height: 45
+                    background_normal: ""
+                    background_color: 0.55,0.25,0.75,1
+                    font_name: default_emoji_font
+                    font_size: 20
+                    text: "📸 Record Angles"
+                    on_press: root.capture_image()
+
+                # 🎚️ Sliders + Save ROM (Standard ROM Box)
+                BoxLayout:
+                    orientation: 'vertical'
+                    spacing: 8
+                    size_hint_y: None
+                    height: 220
+                    padding: 10
+                    canvas.before:
+                        Color:
+                            rgba: 0.22,0.22,0.25,1
+                        RoundedRectangle:
+                            pos: self.pos
+                            size: self.size
+                            radius: [12,12,12,12]
+
+                    Label:
+                        text: f"🔽 Min Angle: {int(root.min_knee_angle)}°"
+                        font_name: default_emoji_font
+                        font_size: 16
+                        color: 1,1,1,1
+                        size_hint_y: None
+                        height: 30
+
+                    HoverSlider:
+                        min: 0
+                        max: 180
+                        value: root.min_knee_angle
+                        on_value: root.min_knee_angle = int(self.value)
+
+                    Label:
+                        text: f"🔼 Max Angle: {int(root.max_knee_angle)}°"
+                        font_name: default_emoji_font
+                        font_size: 16
+                        color: 1,1,1,1
+                        size_hint_y: None
+                        height: 30
+
+                    HoverSlider:
+                        min: 0
+                        max: 180
+                        value: root.max_knee_angle
+                        on_value: root.max_knee_angle = int(self.value)
+
+                    HoverButton:
+                        text: "💾 Save ROM"
+                        size_hint_y: None
+                        height: 45
+                        background_normal: ""
+                        background_color: 0,0.7,0,1
+                        font_name: default_emoji_font
+                        font_size: 18
+                        on_press: root.save_rom()
+
+#------------------LeftKnee______________
+<LeftKneeScreen>:
+    BoxLayout:
+        orientation: 'vertical'
+        padding: 15
+        spacing: 12
+        canvas.before:
+            Color:
+                rgba: 0.1, 0.1, 0.12, 1
+            RoundedRectangle:
+                pos: self.pos
+                size: self.size
+                radius: [20, 20, 20, 20]
+
+        # ⬅️ Back Button
+        FloatLayout:
+            size_hint_y: None
+            height: 42
+            HoverButton:
+                text: "⬅️"
+                size_hint: None, None
+                size: 42, 42
+                pos_hint: {"right": 1, "top": 1}
+                background_normal: ""
+                background_color: 0.55, 0.25, 0.75, 1
+                font_name: default_emoji_font
+                font_size: 20
+                on_release: root.go_back()
+
+        # 🦵 Header
+        Label:
+            id: txt_knee
+            text: "🦵 Evaluation of the Left Knee Joint"
+            font_name: default_emoji_font
+            font_size: 26
+            size_hint_y: None
+            height: 45
+            color: 1,1,1,1
+            halign: "center"
+            valign: "middle"
+            text_size: self.size
+
+        # 📊 Status
+        Label:
+            id: snapshot_status_label
+            text: "📊 Status"
+            size_hint_y: None
+            height: 30
+            font_size: 24
+            font_name: default_emoji_font
+            color: 0,1,0,1
+            halign: "center"
+            valign: "middle"
+
+        # Main Content
+        BoxLayout:
+            orientation: 'horizontal'
+            spacing: 12
+
+            # 🎥 Left (Camera + Bars)
+            BoxLayout:
+                orientation: 'vertical'
+                size_hint_x: 0.6
+                spacing: 10
+
+                Label:
+                    text: "📷 Live Camera"
+                    size_hint_y: None
+                    height: 25
+                    font_size: 24
+                    font_name: default_emoji_font
+                    halign: "center"
+                    color: 1,1,1,1
+
+                Image:
+                    id: cam_feed
+                    allow_stretch: True
+                    keep_ratio: True
+
+                BoxLayout:
+                    orientation: 'vertical'
+                    spacing: 5
+                    size_hint_y: None
+                    height: 250
+
+                    Label:
+                        id: left_knee_ext_label
+                        text: "↗️ Extension: 0°"
+                        font_name: default_emoji_font
+                        font_size: 16
+                        color: 1,1,1,1
+                    ProgressBar:
+                        id: left_knee_ext_bar
+                        max: 180
+
+                    Label:
+                        id: left_knee_flex_label
+                        text: "↘️ Flexion: 0°"
+                        font_name: default_emoji_font
+                        font_size: 16
+                        color: 1,1,1,1
+                    ProgressBar:
+                        id: left_knee_flex_bar
+                        max: 180
+
+            # 📸 Right (Snapshot + ROM Section)
+            BoxLayout:
+                orientation: 'vertical'
+                size_hint_x: 0.4
+                spacing: 10
+                padding: 10
+                canvas.before:
+                    Color:
+                        rgba: 0.18, 0.18, 0.22, 1
+                    RoundedRectangle:
+                        pos: self.pos
+                        size: self.size
+                        radius: [15, 15, 15, 15]
+
+                Label:
+                    text: "🖼️ Snapshot"
+                    size_hint_y: None
+                    height: 25
+                    font_size: 24
+                    font_name: default_emoji_font
+                    halign: "center"
+                    color: 1,1,1,1
+
+                Image:
+                    id: snapshot_img
+                    allow_stretch: True
+                    keep_ratio: True
+
+                Label:
+                    id: snapshot_angle_big
+                    text: "📐 Angle"
+                    font_name: default_emoji_font
+                    font_size: 38
+                    color: 1,1,0.2,1
+                    halign: "center"
+                    valign: "middle"
+                    text_size: self.size
+
+                HoverButton:
+                    id: btn_capture
+                    size_hint_y: None
+                    height: 45
+                    background_normal: ""
+                    background_color: 0.55,0.25,0.75,1
+                    font_name: default_emoji_font
+                    font_size: 20
+                    text: "📸 Record Angles"
+                    on_press: root.capture_image()
+
+                # 🎚️ Sliders + Save ROM
+                BoxLayout:
+                    orientation: 'vertical'
+                    spacing: 8
+                    size_hint_y: None
+                    height: 220
+                    padding: 10
+                    canvas.before:
+                        Color:
+                            rgba: 0.22,0.22,0.25,1
+                        RoundedRectangle:
+                            pos: self.pos
+                            size: self.size
+                            radius: [12,12,12,12]
+
+                    Label:
+                        text: f"🔽 Min Angle: {int(root.min_knee_angle)}°"
+                        font_name: default_emoji_font
+                        font_size: 16
+                        color: 1,1,1,1
+                        size_hint_y: None
+                        height: 30
+
+                    HoverSlider:
+                        min: 0
+                        max: 180
+                        value: root.min_knee_angle
+                        on_value: root.min_knee_angle = int(self.value)
+
+                    Label:
+                        text: f"🔼 Max Angle: {int(root.max_knee_angle)}°"
+                        font_name: default_emoji_font
+                        font_size: 16
+                        color: 1,1,1,1
+                        size_hint_y: None
+                        height: 30
+
+                    HoverSlider:
+                        min: 0
+                        max: 180
+                        value: root.max_knee_angle
+                        on_value: root.max_knee_angle = int(self.value)
+
+                    HoverButton:
+                        text: "💾 Save ROM"
+                        size_hint_y: None
+                        height: 45
+                        background_normal: ""
+                        background_color: 0,0.7,0,1
+                        font_name: default_emoji_font
+                        font_size: 18
+                        on_press: root.save_rom()
+# ---------------- Left Ankle ----------------
+<LeftAnkleScreen>:
+    BoxLayout:
+        orientation: 'vertical'
+        padding: 15
+        spacing: 12
+        canvas.before:
+            Color:
+                rgba: 0.1,0.1,0.12,1
+            RoundedRectangle:
+                pos: self.pos
+                size: self.size
+                radius: [20, 20, 20, 20]
+
+        # ===== Back Button =====
+        FloatLayout:
+            size_hint_y: None
+            height: 40
+            Button:
+                text: "←"
+                size_hint: None, None
+                size: 40, 40
+                pos_hint: {"right": 1, "top": 1}
+                background_normal: ""
+                background_color: 0.7,0.2,0.3,1
+                font_size: 20
+                on_release: root.go_back()
+
+        # ===== Header =====
+        Label:
+            text: "Evaluation of the left ankle"
+            font_name: default_emoji_font
+            font_size: 26
+            size_hint_y: None
+            height: 45
+            color: 1,1,1,1
+            halign: "center"
+            valign: "middle"
+            text_size: self.size
+
+        # ===== Main Content =====
+        BoxLayout:
+            orientation: 'horizontal'
+            spacing: 12
+
+            # ===== Left Side  =====
+            BoxLayout:
+                orientation: 'vertical'
+                size_hint_x: 0.6
+                spacing: 10
+
+
+                Image:
+                    id: cam_feed
+                    size_hint_y: 1
+                    allow_stretch: True
+                    keep_ratio: True
+
+                # ===== Bars =====
+                BoxLayout:
+                    orientation: 'vertical'
+                    spacing: 5
+                    size_hint_y: None
+                    height: 140
+
+                    Label:
+                        id: left_ankle_dorsi_label
+                        text: "Left dorsi flexion: -"
+                        font_name: default_emoji_font
+                        font_size: 16
+                        color: 1,1,1,1
+
+                    ProgressBar:
+                        id: left_ankle_dorsi_bar
+                        max: 30
+
+                    Label:
+                        id: left_ankle_plantar_label
+                        text: "Left flexion plantar: -"
+                        font_name: default_emoji_font
+                        font_size: 16
+                        color: 1,1,1,1
+
+                    ProgressBar:
+                        id: left_ankle_plantar_bar
+                        max: 60
+
+            # ===== Right Side (Snapshot + Button + Angle) =====
+            BoxLayout:
+                orientation: 'vertical'
+                size_hint_x: 0.4
+                spacing: 10
+                padding: 10
+                canvas.before:
+                    Color:
+                        rgba: 0.18,0.18,0.22,1
+                    RoundedRectangle:
+                        pos: self.pos
+                        size: self.size
+                        radius: [15, 15, 15, 15]
+
+                Image:
+                    id: snapshot_img
+                    size_hint_y: 0.55
+                    allow_stretch: True
+                    keep_ratio: True
+
+                Label:
+                    id: snapshot_angle_label
+                    font_name: default_emoji_font
+                    font_size: 28
+                    color: 1,1,0.2,1
+                    halign: "center"
+                    valign: "middle"
+                    text_size: self.size
+                    size_hint_y: None
+                    height: 60
+
+                Button:
+                    text: "Record angles"
+                    size_hint_y: None
+                    height: 45
+                    background_normal: ""
+                    background_color: 0.5,0.2,0.7,1
+                    font_name: default_emoji_font
+                    font_size: 18
+                    on_press: root.capture_image()
+
+                Button:
+                    text: "Zero Setting"
+                    size_hint_y: None
+                    height: 40
+                    background_normal: ""
+                    background_color: 0.2,0.6,0.4,1
+                    font_name: default_emoji_font
+                    font_size: 16
+                    on_press: root.reset_neutral()
+
+<ShoulderAbAdRightScreen>:
+    BoxLayout:
+        orientation: 'vertical'
+        padding: 15
+        spacing: 12
+        canvas.before:
+            Color:
+                rgba: 0.1,0.1,0.12,1
+            RoundedRectangle:
+                pos: self.pos
+                size: self.size
+                radius: [20,20,20,20]
+
+        # ⬅️ Back Button
+        FloatLayout:
+            size_hint_y: None
+            height: 42
+            HoverButton:
+                text: "⬅️"
+                size_hint: None, None
+                size: 42,42
+                pos_hint: {"right":1, "top":1}
+                background_normal: ""
+                background_color: 0.55,0.25,0.75,1
+                font_name: default_emoji_font
+                font_size: 20
+                on_release: root.go_back()
+
+        # 🏋️‍♂️ Header
+        Label:
+            id: txt_shoulder
+            text: "🏋️‍♂️ Evaluation of the Right Shoulder joint"
+            font_name: default_emoji_font
+            font_size: 26
+            size_hint_y: None
+            height: 45
+            color: 1,1,1,1
+            halign: "center"
+            valign: "middle"
+            text_size: self.size
+
+        # 📊 Status
+        Label:
+            id: snapshot_status_label
+            text: "📊 Status"
+            size_hint_y: None
+            height: 30
+            font_size: 24
+            font_name: default_emoji_font
+            color: 0,1,0,1
+            halign: "center"
+            valign: "middle"
+
+        # Main Content
+        BoxLayout:
+            orientation: 'horizontal'
+            spacing: 12
+
+            # 🎥 Left (Camera + Bars)
+            BoxLayout:
+                orientation: 'vertical'
+                size_hint_x: 0.6
+                spacing: 10
+
+                Label:
+                    text: "📷 Live Camera"
+                    size_hint_y: None
+                    height: 25
+                    font_size: 24
+                    font_name: default_emoji_font
+                    halign: "center"
+                    color: 1,1,1,1
+
+                Image:
+                    id: cam_feed
+                    allow_stretch: True
+                    keep_ratio: True
+
+                BoxLayout:
+                    orientation: 'vertical'
+                    spacing: 5
+                    size_hint_y: None
+                    height: 250
+
+                    Label:
+                        id: right_abd_label
+                        text: "↖️ Abduction: -"
+                        font_name: default_emoji_font
+                        font_size: 16
+                        color: 1,1,1,1
+                    ProgressBar:
+                        id: right_abd_bar
+                        max: 180
+
+                    Label:
+                        id: right_add_label
+                        text: "↘️ Adduction: -"
+                        font_name: default_emoji_font
+                        font_size: 16
+                        color: 1,1,1,1
+                    ProgressBar:
+                        id: right_add_bar
+                        max: 180
+
+            # 📸 Right (Snapshot + Capture + Live Angle + Sliders + Save)
+            BoxLayout:
+                orientation: 'vertical'
+                size_hint_x: 0.4
+                spacing: 10
+                padding: 10
+                canvas.before:
+                    Color:
+                        rgba: 0.18,0.18,0.22,1
+                    RoundedRectangle:
+                        pos: self.pos
+                        size: self.size
+                        radius: [15,15,15,15]
+
+                Label:
+                    text: "🖼️ Snapshot"
+                    size_hint_y: None
+                    height: 25
+                    font_size: 24
+                    font_name: default_emoji_font
+                    halign: "center"
+                    color: 1,1,1,1
+
+                Image:
+                    id: snapshot_img
+                    allow_stretch: True
+                    keep_ratio: True
+
+                Label:
+                    id: snapshot_angle_label
+                    font_name: default_emoji_font
+                    font_size: 38
+                    color: 1,1,0.2,1
+                    halign: "center"
+                    valign: "middle"
+                    text_size: self.size
+
+                HoverButton:
+                    id: btn_capture
+                    size_hint_y: None
+                    height: 45
+                    background_normal: ""
+                    background_color: 0.55,0.25,0.75,1
+                    font_name: default_emoji_font
+                    font_size: 20
+                    text: "📸 Record Angles"
+                    on_press: root.capture_image()
+
+                BoxLayout:
+                    orientation: 'vertical'
+                    spacing: 8
+                    size_hint_y: None
+                    height: 200
+                    padding: 10
+                    canvas.before:
+                        Color:
+                            rgba: 0.22,0.22,0.25,1
+                        RoundedRectangle:
+                            pos: self.pos
+                            size: self.size
+                            radius: [12,12,12,12]
+
+                    Label:
+                        text: f"🔽 Min Angle: {int(root.min_angle)}°"
+                        font_name: default_emoji_font
+                        font_size: 16
+                        color: 1,1,1,1
+
+                    HoverSlider:
+                        min: 0
+                        max: 180
+                        value: root.min_angle
+                        on_value: root.set_min_angle(int(self.value))
+
+                    Label:
+                        text: f"🔼 Max Angle: {int(root.max_angle)}°"
+                        font_name: default_emoji_font
+                        font_size: 16
+                        color: 1,1,1,1
+
+                    HoverSlider:
+                        min: 0
+                        max: 180
+                        value: root.max_angle
+                        on_value: root.set_max_angle(int(self.value))
+
+                    HoverButton:
+                        text: "💾 Save ROM"
+                        size_hint_y: None
+                        height: 45
+                        background_normal: ""
+                        background_color: 0,0.7,0,1
+                        font_name: default_emoji_font
+                        font_size: 18
+                        on_press: root.save_rom()
+
+<ShoulderAbAdScreen>:
+    BoxLayout:
+        orientation: 'vertical'
+        padding: 15
+        spacing: 12
+        canvas.before:
+            Color:
+                rgba: 0.1, 0.1, 0.12, 1
+            RoundedRectangle:
+                pos: self.pos
+                size: self.size
+                radius: [20, 20, 20, 20]
+
+        # ⬅️ Back Button
+        FloatLayout:
+            size_hint_y: None
+            height: 42
+            HoverButton:
+                text: "⬅️"
+                size_hint: None, None
+                size: 42, 42
+                pos_hint: {"right": 1, "top": 1}
+                background_normal: ""
+                background_color: 0.55, 0.25, 0.75, 1
+                font_name: default_emoji_font
+                font_size: 20
+                on_release: root.go_back()
+
+        # 🏋️‍♂️ Header
+        Label:
+            id: txt_shoulder
+            text: "🏋️‍♂️ Evaluation of the Left Shoulder joint"
+            font_name: default_emoji_font
+            font_size: 26
+            size_hint_y: None
+            height: 45
+            color: 1,1,1,1
+            halign: "center"
+            valign: "middle"
+            text_size: self.size
+
+        # 📊 Status
+        Label:
+            id: snapshot_status_label
+            text: "📊 Status"
+            size_hint_y: None
+            height: 30
+            font_size: 24
+            color: 0,1,0,1
+            halign: "center"
+            valign: "middle"
+            font_name: default_emoji_font
+
+        # Main Content
+        BoxLayout:
+            orientation: 'horizontal'
+            spacing: 12
+
+            # 🎥 Left (Camera + Bars)
+            BoxLayout:
+                orientation: 'vertical'
+                size_hint_x: 0.6
+                spacing: 10
+
+                Label:
+                    text: "📷 Live Camera"
+                    size_hint_y: None
+                    height: 25
+                    font_size: 24
+                    font_name: default_emoji_font
+                    halign: "center"
+                    color: 1,1,1,1
+
+                Image:
+                    id: cam_feed
+                    allow_stretch: True
+                    keep_ratio: True
+
+                BoxLayout:
+                    orientation: 'vertical'
+                    spacing: 5
+                    size_hint_y: None
+                    height: 250
+
+                    Label:
+                        id: left_abd_label
+                        text: "↗️ Abduction: -"
+                        font_name: default_emoji_font
+                        font_size: 16
+                        color: 1,1,1,1
+                    ProgressBar:
+                        id: left_abd_bar
+                        max: 180
+
+                    Label:
+                        id: left_add_label
+                        text: "↘️ Adduction: -"
+                        font_name: default_emoji_font
+                        font_size: 16
+                        color: 1,1,1,1
+                    ProgressBar:
+                        id: left_add_bar
+                        max: 180
+
+            # 📸 Right (Snapshot + Sliders + Save ROM)
+            BoxLayout:
+                orientation: 'vertical'
+                size_hint_x: 0.4
+                spacing: 10
+                padding: 10
+                canvas.before:
+                    Color:
+                        rgba: 0.18, 0.18, 0.22, 1
+                    RoundedRectangle:
+                        pos: self.pos
+                        size: self.size
+                        radius: [15, 15, 15, 15]
+
+                Label:
+                    text: "🖼️ Snapshot"
+                    size_hint_y: None
+                    height: 25
+                    font_size: 24
+                    font_name: default_emoji_font
+                    halign: "center"
+                    color: 1,1,1,1
+
+                Image:
+                    id: snapshot_img
+                    allow_stretch: True
+                    keep_ratio: True
+
+                Label:
+                    id: snapshot_angle_label
+                    font_name: default_emoji_font
+                    font_size: 38
+                    color: 1,1,0.2,1
+                    halign: "center"
+                    valign: "middle"
+                    text_size: self.size
+
+                HoverButton:
+                    id: btn_capture
+                    size_hint_y: None
+                    height: 45
+                    background_normal: ""
+                    background_color: 0.55,0.25,0.75,1
+                    font_name: default_emoji_font
+                    font_size: 20
+                    text: "📸 Record Angles"
+                    on_press: root.capture_image()
+
+                # 🎚️ Sliders + Save ROM
+                BoxLayout:
+                    orientation: 'vertical'
+                    spacing: 8
+                    size_hint_y: None
+                    height: 220
+                    padding: 10
+                    canvas.before:
+                        Color:
+                            rgba: 0.22,0.22,0.25,1
+                        RoundedRectangle:
+                            pos: self.pos
+                            size: self.size
+                            radius: [12,12,12,12]
+
+                    Label:
+                        text: f"🔽 Min Angle: {int(root.min_angle)}°"
+                        font_name: default_emoji_font
+                        font_size: 16
+                        color: 1,1,1,1
+                        size_hint_y: None
+                        height: 30
+
+                    HoverSlider:
+                        min: 0
+                        max: 180
+                        value: root.min_angle
+                        on_value: root.min_angle = int(self.value)
+
+                    Label:
+                        text: f"🔼 Max Angle: {int(root.max_angle)}°"
+                        font_name: default_emoji_font
+                        font_size: 16
+                        color: 1,1,1,1
+                        size_hint_y: None
+                        height: 30
+
+                    HoverSlider:
+                        min: 0
+                        max: 180
+                        value: root.max_angle
+                        on_value: root.max_angle = int(self.value)
+
+                    HoverButton:
+                        text: "💾 Save ROM"
+                        size_hint_y: None
+                        height: 45
+                        background_normal: ""
+                        background_color: 0,0.7,0,1
+                        font_name: default_emoji_font
+                        font_size: 18
+                        on_press: root.save_rom()
+
+<FingersScreen>:
+    BoxLayout:
+        orientation: 'vertical'
+        padding: 15
+        spacing: 12
+        canvas.before:
+            Color:
+                rgba: 0.1,0.1,0.12,1
+            RoundedRectangle:
+                pos: self.pos
+                size: self.size
+                radius: [20, 20, 20, 20]
+
+        # ===== Back Button =====
+        FloatLayout:
+            size_hint_y: None
+            height: 40
+            HoverButton:
+                text: "⬅️"
+                size_hint: None, None
+                size: 40, 40
+                pos_hint: {"right":1,"top":1}
+                background_normal: ""
+                background_color: 0.7,0.2,0.3,1
+                font_name: default_emoji_font
+                font_size: 20
+                on_release: root.go_back()
+
+        # ===== Header =====
+        Label:
+            id: txt_fingers
+            text: "✋ Evaluation of the Fingers Joints"
+            font_name: default_emoji_font
+            font_size: 26
+            size_hint_y: None
+            height: 45
+            color: 1,1,1,1
+            halign: "center"
+            valign: "middle"
+            text_size: self.size
+
+        # ===== Main Content =====
+        BoxLayout:
+            orientation: 'horizontal'
+            spacing: 12
+
+            # ---------- Left Side (Camera + Fingers Angles) ----------
+            BoxLayout:
+                orientation: 'vertical'
+                size_hint_x: 0.6
+                spacing: 10
+
+                Label:
+                    text: "📷 Live Camera"
+                    font_name: default_emoji_font
+                    font_size: 20
+                    size_hint_y: None
+                    height: 25
+                    halign: "center"
+                    color: 1,1,1,1
+
+                Image:
+                    id: cam_feed
+                    allow_stretch: True
+                    keep_ratio: True
+
+                ScrollView:
+                    size_hint_y: None
+                    height: 250
+                    GridLayout:
+                        cols: 1
+                        size_hint_y: None
+                        height: self.minimum_height
+                        row_default_height: 35
+                        row_force_default: True
+                        spacing: 5
+                        padding: 5
+
+                        # ===== Left Hand Fingers =====
+                        Label:
+                            id: left_finger1_label
+                            text: "👈🖐️ Thumb: 0°"
+                            font_name: default_emoji_font
+                        ProgressBar:
+                            id: left_finger1_bar
+                            max: 180
+
+                        Label:
+                            id: left_finger2_label
+                            text: "👈☝️ Index: 0°"
+                            font_name: default_emoji_font
+                        ProgressBar:
+                            id: left_finger2_bar
+                            max: 180
+
+                        Label:
+                            id: left_finger3_label
+                            text: "👈🖕 Middle: 0°"
+                            font_name: default_emoji_font
+                        ProgressBar:
+                            id: left_finger3_bar
+                            max: 180
+
+                        Label:
+                            id: left_finger4_label
+                            text: "👈💍 Ring: 0°"
+                            font_name: default_emoji_font
+                        ProgressBar:
+                            id: left_finger4_bar
+                            max: 180
+
+                        Label:
+                            id: left_finger5_label
+                            text: "👈🤙 Pinky: 0°"
+                            font_name: default_emoji_font
+                        ProgressBar:
+                            id: left_finger5_bar
+                            max: 180
+
+                        # ===== Right Hand Fingers =====
+                        Label:
+                            id: right_finger1_label
+                            text: "👉🖐️ Thumb: 0°"
+                            font_name: default_emoji_font
+                        ProgressBar:
+                            id: right_finger1_bar
+                            max: 180
+
+                        Label:
+                            id: right_finger2_label
+                            text: "👉☝️ Index: 0°"
+                            font_name: default_emoji_font
+                        ProgressBar:
+                            id: right_finger2_bar
+                            max: 180
+
+                        Label:
+                            id: right_finger3_label
+                            text: "👉🖕 Middle: 0°"
+                            font_name: default_emoji_font
+                        ProgressBar:
+                            id: right_finger3_bar
+                            max: 180
+
+                        Label:
+                            id: right_finger4_label
+                            text: "👉💍 Ring: 0°"
+                            font_name: default_emoji_font
+                        ProgressBar:
+                            id: right_finger4_bar
+                            max: 180
+
+                        Label:
+                            id: right_finger5_label
+                            text: "👉🤙 Pinky: 0°"
+                            font_name: default_emoji_font
+                        ProgressBar:
+                            id: right_finger5_bar
+                            max: 180
+
+            # ---------- Right Side (Snapshot) ----------
+            BoxLayout:
+                orientation: 'vertical'
+                size_hint_x: 0.4
+                spacing: 10
+                padding: 10
+                canvas.before:
+                    Color:
+                        rgba: 0.18,0.18,0.22,1
+                    RoundedRectangle:
+                        pos: self.pos
+                        size: self.size
+                        radius: [15, 15, 15, 15]
+
+                Label:
+                    text: "🖼️ Snapshot"
+                    font_name: default_emoji_font
+                    font_size: 22
+                    size_hint_y: None
+                    height: 25
+                    halign: "center"
+                    color: 1,1,1,1
+
+                Image:
+                    id: snapshot_img
+                    allow_stretch: True
+                    keep_ratio: True
+
+                HoverButton:
+                    id: btn_capture
+                    size_hint_y: None
+                    height: 45
+                    background_normal: ""
+                    background_color: 0.5,0.2,0.7,1
+                    font_name: default_emoji_font
+                    font_size: 20
+                    text: "📸 Record Angles"
+                    on_press: root.capture_image()
+
+#____________________Neck_____________________________
+<NeckLateralFlexionScreen>:
+    BoxLayout:
+        orientation: 'vertical'
+        padding: 15
+        spacing: 12
+        canvas.before:
+            Color:
+                rgba: 0.1,0.1,0.12,1
+            RoundedRectangle:
+                pos: self.pos
+                size: self.size
+                radius: [20, 20, 20, 20]
+
+        # ⬅️ Back Button
+        FloatLayout:
+            size_hint_y: None
+            height: 40
+            HoverButton:
+                text: "⬅️"
+                size_hint: None, None
+                size: 80, 40
+                font_name: default_emoji_font
+                pos_hint: {"right": 1, "top": 1}
+                background_normal: ""
+                background_color: 0.55,0.25,0.75,1
+                font_size: 20
+                on_release: root.go_back()
+
+        # 🧠 Header
+        Label:
+            text: "🧠 Neck Joint Evaluation"
+            font_name: default_emoji_font
+            font_size: 28
+            size_hint_y: None
+            height: 50
+            color: 1,1,1,1
+            halign: "center"
+            valign: "middle"
+            text_size: self.size
+
+        # 📊 Status
+        Label:
+            id: snapshot_status_label
+            text: "📊 Status"
+            font_name: default_emoji_font
+            font_size: 24
+            size_hint_y: None
+            height: 30
+            color: 0,1,0,1
+            halign: "center"
+            valign: "middle"
+
+        # Main Content
+        BoxLayout:
+            orientation: 'horizontal'
+            spacing: 12
+
+            # 🎥 Left (Camera + Bars)
+            BoxLayout:
+                orientation: 'vertical'
+                size_hint_x: 0.6
+                spacing: 10
+
+                Label:
+                    text: "📷 Live Camera"
+                    font_name: default_emoji_font
+                    font_size: 24
+                    size_hint_y: None
+                    height: 25
+                    color: 1,1,1,1
+                    halign: "center"
+
+                Image:
+                    id: cam_feed
+                    allow_stretch: True
+                    keep_ratio: True
+
+                BoxLayout:
+                    orientation: 'vertical'
+                    spacing: 5
+                    size_hint_y: None
+                    height: 150
+
+                    # Right Flexion
+                    Label:
+                        id: right_label
+                        font_name: default_emoji_font
+                        font_size: 16
+                        color: 1,1,1,1
+                        size_hint_y: None
+                        height: 25
+
+                    ProgressBar:
+                        id: right_bar
+                        max: 90
+                        value: 0
+                        size_hint_y: None
+                        height: 20
+
+                    # Left Flexion
+                    Label:
+                        id: left_label
+                        font_name: default_emoji_font
+                        font_size: 16
+                        color: 1,1,1,1
+                        size_hint_y: None
+                        height: 25
+
+                    ProgressBar:
+                        id: left_bar
+                        max: 90
+                        value: 0
+                        size_hint_y: None
+                        height: 20
+
+            # 🖼️ Right (Snapshot + Buttons + Sliders)
+            BoxLayout:
+                orientation: 'vertical'
+                size_hint_x: 0.4
+                spacing: 10
+                padding: 10
+                canvas.before:
+                    Color:
+                        rgba: 0.18,0.18,0.22,1
+                    RoundedRectangle:
+                        pos: self.pos
+                        size: self.size
+                        radius: [15, 15, 15, 15]
+
+                Label:
+                    text: "🖼️ Snapshot"
+                    font_name: default_emoji_font
+                    font_size: 24
+                    size_hint_y: None
+                    height: 25
+                    color: 1,1,1,1
+                    halign: "center"
+
+                Image:
+                    id: snapshot_img
+                    allow_stretch: True
+                    keep_ratio: True
+
+                Label:
+                    id: snapshot_angle_label
+                    text: "📏 Current Angle"
+                    font_name: default_emoji_font
+                    font_size: 22
+                    color: 1,1,1,1
+                    halign: "center"
+                    text_size: self.size
+
+                Label:
+                    id: snapshot_angle_big
+                    text: "📐 Angle Value"
+                    font_name: default_emoji_font
+                    font_size: 32
+                    color: 1,1,0.2,1
+                    halign: "center"
+                    valign: "middle"
+                    text_size: self.size
+
+                HoverButton:
+                    size_hint_y: None
+                    height: 50
+                    background_normal: ""
+                    background_color: 0.55,0.25,0.75,1
+                    font_name: default_emoji_font
+                    font_size: 22
+                    text: "📸 Capture"
+                    on_press: root.capture_image()
+
+                HoverButton:
+                    size_hint_y: None
+                    height: 50
+                    background_normal: ""
+                    background_color: 0.55,0.55,0.2,1
+                    font_name: default_emoji_font
+                    font_size: 20
+                    text: "🎯 Set Neutral"
+                    on_release: root.calibrate_neutral_button()
+
+                # 💾 Save ROM Button
+                HoverButton:
+                    size_hint_y: None
+                    height: 50
+                    background_normal: ""
+                    background_color: 0,0.7,0,1
+                    font_name: default_emoji_font
+                    font_size: 20
+                    text: "💾 Save ROM"
+                    on_release: root.save_rom()
+
+                # 🎚️ Sliders Section
+                BoxLayout:
+                    orientation: 'vertical'
+                    spacing: 5
+                    size_hint_y: None
+                    height: 150
+                    padding: 5
+                    canvas.before:
+                        Color:
+                            rgba: 0.18,0.18,0.22,1
+                        RoundedRectangle:
+                            pos: self.pos
+                            size: self.size
+                            radius: [12, 12, 12, 12]
+
+                    Label:
+                        text: f"🔽 Min Angle: {int(root.min_angle)}°"
+                        font_name: default_emoji_font
+                        font_size: 16
+                        color: 1,1,1,1
+                        size_hint_y: None
+                        height: 30
+
+                    HoverSlider:
+                        min: 0
+                        max: 90
+                        value: root.min_angle
+                        on_value: root.set_min_angle(int(self.value))
+
+                    Label:
+                        text: f"🔼 Max Angle: {int(root.max_angle)}°"
+                        font_name: default_emoji_font
+                        font_size: 16
+                        color: 1,1,1,1
+                        size_hint_y: None
+                        height: 30
+
+                    HoverSlider:
+                        min: 0
+                        max: 90
+                        value: root.max_angle
+                        on_value: root.set_max_angle(int(self.value))
+
+#--------------------Left Hip__________________________
+<LeftHipScreen>:
+    BoxLayout:
+        orientation: 'vertical'
+        padding: 15
+        spacing: 12
+        canvas.before:
+            Color:
+                rgba: 0.1,0.1,0.12,1
+            RoundedRectangle:
+                pos: self.pos
+                size: self.size
+                radius: [20,20,20,20]
+
+        # ⬅️ Back Button
+        FloatLayout:
+            size_hint_y: None
+            height: 42
+            HoverButton:
+                text: "⬅️"
+                size_hint: None, None
+                size: 42,42
+                pos_hint: {"right":1,"top":1}
+                background_normal: ""
+                background_color: 0.55,0.25,0.75,1
+                font_name: default_emoji_font
+                font_size: 20
+                on_release: root.go_back()
+
+        # 🦵 Header
+        Label:
+            id: txt_hip
+            text: "🦵 Evaluation of the Left Hip joint"
+            font_name: default_emoji_font
+            font_size: 26
+            size_hint_y: None
+            height: 45
+            color: 1,1,1,1
+            halign: "center"
+            valign: "middle"
+            text_size: self.size
+
+        # 📊 Status
+        Label:
+            id: snapshot_status_label
+            text: "📊 Status"
+            font_name: default_emoji_font
+            font_size: 24
+            size_hint_y: None
+            height: 30
+            color: 0,1,0,1
+            halign: "center"
+            valign: "middle"
+
+        # Main Content
+        BoxLayout:
+            orientation: 'horizontal'
+            spacing: 12
+
+            # 🎥 Left (Camera + Bars)
+            BoxLayout:
+                orientation: 'vertical'
+                size_hint_x: 0.6
+                spacing: 10
+
+                Label:
+                    text: "📷 Live Camera"
+                    size_hint_y: None
+                    height: 25
+                    font_size: 24
+                    font_name: default_emoji_font
+                    halign: "center"
+                    color: 1,1,1,1
+
+                Image:
+                    id: cam_feed
+                    allow_stretch: True
+                    keep_ratio: True
+
+                BoxLayout:
+                    orientation: 'vertical'
+                    spacing: 5
+                    size_hint_y: None
+                    height: 150
+
+                    Label:
+                        id: left_abd_label
+                        text: "↗️ Abduction: -"
+                        font_name: default_emoji_font
+                        font_size: 16
+                        color: 1,1,1,1
+
+                    ProgressBar:
+                        id: left_abd_bar
+                        max: 180
+
+                    Label:
+                        id: left_add_label
+                        text: "↘️ Adduction: -"
+                        font_name: default_emoji_font
+                        font_size: 16
+                        color: 1,1,1,1
+
+                    ProgressBar:
+                        id: left_add_bar
+                        max: 180
+
+            # 🖼️ Right (Snapshot + Sliders)
+            BoxLayout:
+                orientation: 'vertical'
+                size_hint_x: 0.4
+                spacing: 10
+                padding: 10
+                canvas.before:
+                    Color:
+                        rgba: 0.18,0.18,0.22,1
+                    RoundedRectangle:
+                        pos: self.pos
+                        size: self.size
+                        radius: [15,15,15,15]
+
+                Label:
+                    text: "🖼️ Snapshot"
+                    size_hint_y: None
+                    height: 25
+                    font_size: 24
+                    font_name: default_emoji_font
+                    halign: "center"
+                    color: 1,1,1,1
+
+                Image:
+                    id: snapshot_img
+                    allow_stretch: True
+                    keep_ratio: True
+
+                Label:
+                    id: snapshot_angle_label
+                    font_name: default_emoji_font
+                    font_size: 38
+                    color: 1,1,0.2,1
+                    halign: "center"
+                    valign: "middle"
+                    text_size: self.size
+
+                HoverButton:
+                    id: btn_capture
+                    size_hint_y: None
+                    height: 45
+                    background_normal: ""
+                    background_color: 0.55,0.25,0.75,1
+                    font_name: default_emoji_font
+                    font_size: 20
+                    text: "🎥 Record Angles"
+                    on_press: root.capture_image()
+
+                # 🎚️ Sliders + Save ROM
+                BoxLayout:
+                    orientation: 'vertical'
+                    spacing: 8
+                    size_hint_y: None
+                    height: 180
+                    padding: 10
+                    canvas.before:
+                        Color:
+                            rgba: 0.22,0.22,0.25,1
+                        RoundedRectangle:
+                            pos: self.pos
+                            size: self.size
+                            radius: [12,12,12,12]
+
+                    Label:
+                        text: f"🔽 Min Angle: {int(root.min_angle)}°"
+                        font_name: default_emoji_font
+                        font_size: 16
+                        color: 1,1,1,1
+                        size_hint_y: None
+                        height: 30
+
+                    HoverSlider:
+                        min: 0
+                        max: 180
+                        value: root.min_angle
+                        on_value: root.set_min_angle(int(self.value))
+
+                    Label:
+                        text: f"🔼 Max Angle: {int(root.max_angle)}°"
+                        font_name: default_emoji_font
+                        font_size: 16
+                        color: 1,1,1,1
+                        size_hint_y: None
+                        height: 30
+
+                    HoverSlider:
+                        min: 0
+                        max: 180
+                        value: root.max_angle
+                        on_value: root.set_max_angle(int(self.value))
+
+                    HoverButton:
+                        text: "💾 Save ROM"
+                        size_hint_y: None
+                        height: 45
+                        background_normal: ""
+                        background_color: 0,0.7,0,1
+                        font_name: default_emoji_font
+                        font_size: 18
+                        on_press: root.save_rom()
+#____________________Right Hip___________________________
+<RightHipScreen>:
+    BoxLayout:
+        orientation: 'vertical'
+        padding: 15
+        spacing: 12
+        canvas.before:
+            Color:
+                rgba: 0.1,0.1,0.12,1
+            RoundedRectangle:
+                pos: self.pos
+                size: self.size
+                radius: [20,20,20,20]
+
+        # ⬅️ Back Button
+        FloatLayout:
+            size_hint_y: None
+            height: 42
+            HoverButton:
+                text: "⬅️"
+                size_hint: None, None
+                size: 42,42
+                pos_hint: {"right":1,"top":1}
+                background_normal: ""
+                background_color: 0.55,0.25,0.75,1
+                font_name: default_emoji_font
+                font_size: 20
+                on_release: root.go_back()
+
+        # 🦵 Header
+        Label:
+            id: txt_hip
+            text: "🦵 Evaluation of the Right Hip joint"
+            font_name: default_emoji_font
+            font_size: 26
+            size_hint_y: None
+            height: 45
+            color: 1,1,1,1
+            halign: "center"
+            valign: "middle"
+            text_size: self.size
+
+        # 📊 Status
+        Label:
+            id: snapshot_status_label
+            text: "📊 Status"
+            font_name: default_emoji_font
+            font_size: 24
+            size_hint_y: None
+            height: 30
+            color: 0,1,0,1
+            halign: "center"
+            valign: "middle"
+
+        # Main Content
+        BoxLayout:
+            orientation: 'horizontal'
+            spacing: 12
+
+            # 🎥 Left (Camera + Bars)
+            BoxLayout:
+                orientation: 'vertical'
+                size_hint_x: 0.6
+                spacing: 10
+
+                Label:
+                    text: "📷 Live Camera"
+                    size_hint_y: None
+                    height: 25
+                    font_size: 24
+                    font_name: default_emoji_font
+                    halign: "center"
+                    color: 1,1,1,1
+
+                Image:
+                    id: cam_feed
+                    allow_stretch: True
+                    keep_ratio: True
+
+                BoxLayout:
+                    orientation: 'vertical'
+                    spacing: 5
+                    size_hint_y: None
+                    height: 150
+
+                    Label:
+                        id: right_abd_label
+                        text: "↗️ Abduction: -"
+                        font_name: default_emoji_font
+                        font_size: 16
+                        color: 1,1,1,1
+
+                    ProgressBar:
+                        id: right_abd_bar
+                        max: 180
+
+                    Label:
+                        id: right_add_label
+                        text: "↘️ Adduction: -"
+                        font_name: default_emoji_font
+                        font_size: 16
+                        color: 1,1,1,1
+
+                    ProgressBar:
+                        id: right_add_bar
+                        max: 180
+
+            # 🖼️ Right (Snapshot + Sliders)
+            BoxLayout:
+                orientation: 'vertical'
+                size_hint_x: 0.4
+                spacing: 10
+                padding: 10
+                canvas.before:
+                    Color:
+                        rgba: 0.18,0.18,0.22,1
+                    RoundedRectangle:
+                        pos: self.pos
+                        size: self.size
+                        radius: [15,15,15,15]
+
+                Label:
+                    text: "🖼️ Snapshot"
+                    size_hint_y: None
+                    height: 25
+                    font_size: 24
+                    font_name: default_emoji_font
+                    halign: "center"
+                    color: 1,1,1,1
+
+                Image:
+                    id: snapshot_img
+                    allow_stretch: True
+                    keep_ratio: True
+
+                Label:
+                    id: snapshot_angle_label
+                    font_name: default_emoji_font
+                    font_size: 38
+                    color: 1,1,0.2,1
+                    halign: "center"
+                    valign: "middle"
+                    text_size: self.size
+
+                HoverButton:
+                    id: btn_capture
+                    size_hint_y: None
+                    height: 45
+                    background_normal: ""
+                    background_color: 0.55,0.25,0.75,1
+                    font_name: default_emoji_font
+                    font_size: 20
+                    text: "🎥 Record Angles"
+                    on_press: root.capture_image()
+
+                # 🎚️ Sliders + Save ROM
+                BoxLayout:
+                    orientation: 'vertical'
+                    spacing: 8
+                    size_hint_y: None
+                    height: 180
+                    padding: 10
+                    canvas.before:
+                        Color:
+                            rgba: 0.22,0.22,0.25,1
+                        RoundedRectangle:
+                            pos: self.pos
+                            size: self.size
+                            radius: [12,12,12,12]
+
+                    Label:
+                        text: f"🔽 Min Angle: {int(root.min_angle)}°"
+                        font_name: default_emoji_font
+                        font_size: 16
+                        color: 1,1,1,1
+                        size_hint_y: None
+                        height: 30
+
+                    HoverSlider:
+                        min: 0
+                        max: 180
+                        value: root.min_angle
+                        on_value: root.set_min_angle(int(self.value))
+
+                    Label:
+                        text: f"🔼 Max Angle: {int(root.max_angle)}°"
+                        font_name: default_emoji_font
+                        font_size: 16
+                        color: 1,1,1,1
+                        size_hint_y: None
+                        height: 30
+
+                    HoverSlider:
+                        min: 0
+                        max: 180
+                        value: root.max_angle
+                        on_value: root.set_max_angle(int(self.value))
+
+                    HoverButton:
+                        text: "💾 Save ROM"
+                        size_hint_y: None
+                        height: 45
+                        background_normal: ""
+                        background_color: 0,0.7,0,1
+                        font_name: default_emoji_font
+                        font_size: 18
+                        on_press: root.save_rom()
